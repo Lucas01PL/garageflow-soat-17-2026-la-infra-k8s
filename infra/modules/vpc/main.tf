@@ -75,3 +75,45 @@ resource "aws_route_table_association" "public_b" {
   subnet_id      = aws_subnet.public_subnet_b.id
   route_table_id = aws_route_table.public_route_table.id
 }
+
+# ----- Subnets Privadas (usadas pelo RDS do repo infra-db) -----
+
+resource "aws_subnet" "private_subnet_a" {
+  vpc_id            = aws_vpc.vpc_main.id
+  cidr_block        = "10.0.11.0/24"
+  availability_zone = "us-east-1a"
+
+  tags = {
+    Name = "garageflow-private-a"
+  }
+}
+
+resource "aws_subnet" "private_subnet_b" {
+  vpc_id            = aws_vpc.vpc_main.id
+  cidr_block        = "10.0.12.0/24"
+  availability_zone = "us-east-1b"
+
+  tags = {
+    Name = "garageflow-private-b"
+  }
+}
+
+# Tabela sem rota para a internet. A associação precisa ser explícita: o
+# infra-db procura a tabela de rotas pela subnet.
+resource "aws_route_table" "private_route_table" {
+  vpc_id = aws_vpc.vpc_main.id
+
+  tags = {
+    Name = "garageflow-private-rt"
+  }
+}
+
+resource "aws_route_table_association" "private_a" {
+  subnet_id      = aws_subnet.private_subnet_a.id
+  route_table_id = aws_route_table.private_route_table.id
+}
+
+resource "aws_route_table_association" "private_b" {
+  subnet_id      = aws_subnet.private_subnet_b.id
+  route_table_id = aws_route_table.private_route_table.id
+}

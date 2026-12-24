@@ -37,3 +37,8 @@ output "node_security_group_id" {
   description = "ID do Security Group dos nós do EKS (o repo infra-db libera o banco para ele)"
   value       = module.eks.node_security_group_id
 }
+
+output "private_subnet_ids" {
+  description = "Subnets privadas para o RDS (repo infra-db)"
+  value       = module.vpc.private_subnet_ids
+}

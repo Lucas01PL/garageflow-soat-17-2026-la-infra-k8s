@@ -8,7 +8,7 @@ Este diretório contém a infraestrutura AWS definida em Terraform para o ambien
 
 | Componente | Recursos e configuração atual |
 | --- | --- |
-| Rede | VPC `10.0.0.0/16`, duas subnets públicas (`10.0.1.0/24` em `us-east-1a` e `10.0.2.0/24` em `us-east-1b`), Internet Gateway e rota para `0.0.0.0/0`. Não há subnets privadas nem NAT Gateway. |
+| Rede | VPC `10.0.0.0/16`, duas subnets públicas (`10.0.1.0/24` em `us-east-1a` e `10.0.2.0/24` em `us-east-1b`), Internet Gateway e rota para `0.0.0.0/0`. Duas subnets privadas (`10.0.11.0/24` e `10.0.12.0/24`), sem rota para a internet, para o banco do repo infra-db. Não há NAT Gateway. |
 | EKS | Cluster `garageflow-dev`, versão configurada como `1.36`, endpoint da API público e privado, e um Managed Node Group com instância `t3.medium` do tipo Spot. O grupo mantém `desired/min/max = 1`. |
 | Application Load Balancer | ALB público nas duas subnets, listener HTTP na porta 80, target group `instance` para a NodePort `30080` e health check em `/api/actuator/health/readiness` (o `/health` geral inclui o indicador de e-mail e devolve 503 quando o SMTP não está disponível). |
 | Kubernetes | Namespace `garageflow` e HPA do Deployment `garageflow-app` (CPU alvo de 30% da solicitada, de 1 a 3 pods). |
@@ -63,10 +63,11 @@ terraform -chdir=infra/environments/dev output alb_dns_name
 terraform -chdir=infra/environments/dev output cluster_name
 terraform -chdir=infra/environments/dev output vpc_id
 terraform -chdir=infra/environments/dev output public_subnet_ids
+terraform -chdir=infra/environments/dev output private_subnet_ids
 terraform -chdir=infra/environments/dev output node_security_group_id
 ```
 
-O endereço público da API é `http://<alb_dns_name>/api`, disponível depois do deploy da aplicação. Os outputs `vpc_id`, `public_subnet_ids` e `node_security_group_id` são usados pelo repositório de infraestrutura do banco.
+O endereço público da API é `http://<alb_dns_name>/api`, disponível depois do deploy da aplicação. Os outputs `vpc_id`, `private_subnet_ids` e `node_security_group_id` são usados pelo repositório de infraestrutura do banco.
 
 ## Namespace e HPA
 
